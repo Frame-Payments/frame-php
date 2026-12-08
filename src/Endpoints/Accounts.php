@@ -9,6 +9,7 @@ use Frame\Models\Accounts\Account;
 use Frame\Models\Accounts\AccountCreateRequest;
 use Frame\Models\Accounts\AccountListResponse;
 use Frame\Models\Accounts\AccountUpdateRequest;
+use Frame\Models\BankLinks\BankLinkSession;
 use Frame\Models\PaymentMethods\PaymentMethodListResponse;
 
 final class Accounts
@@ -87,6 +88,25 @@ final class Accounts
         return Account::fromArray($json);
     }
 
+    /**
+     * Creates a bank-link session for the Quiltt Connector.
+     * Pass `$bankLink` to reconnect an existing bank link.
+     */
+    public function createBankLinkSession(string $id, ?string $bankLink = null): BankLinkSession
+    {
+        $query = [];
+        if ($bankLink !== null) {
+            $query['bank_link'] = $bankLink;
+        }
+
+        $json = Client::get(self::BASE_PATH . "/{$id}/bank_link_session", $query);
+
+        return BankLinkSession::fromArray($json);
+    }
+
+    /**
+     * @deprecated Prefer {@see createBankLinkSession()}. Removed at v2.
+     */
     public function getPlaidLinkToken(string $id): array
     {
         return Client::get(self::BASE_PATH . "/{$id}/plaid_link_token");
