@@ -226,6 +226,51 @@ class AccountsTest extends TestCase
         $this->assertEquals('link-sandbox-abc123', $result['link_token']);
     }
 
+    public function testCreateBankLinkSession()
+    {
+        $accountId = 'acct_test123';
+        $responseData = [
+            'session_token' => 'session-token',
+            'connector_id' => 'connector-1',
+            'expires_at' => 1721010605,
+            'connection_id' => null,
+        ];
+
+        $this->mockClient
+            ->shouldReceive('get')
+            ->once()
+            ->with("/v1/accounts/{$accountId}/bank_link_session", [])
+            ->andReturn($responseData);
+
+        $result = $this->accountsEndpoint->createBankLinkSession($accountId);
+
+        $this->assertEquals('session-token', $result->sessionToken);
+        $this->assertEquals('connector-1', $result->connectorId);
+        $this->assertEquals(1721010605, $result->expiresAt);
+        $this->assertNull($result->connectionId);
+    }
+
+    public function testCreateBankLinkSessionReconnect()
+    {
+        $accountId = 'acct_test123';
+        $responseData = [
+            'session_token' => 'session-token',
+            'connector_id' => 'connector-1',
+            'expires_at' => 1721010605,
+            'connection_id' => 'conn_existing',
+        ];
+
+        $this->mockClient
+            ->shouldReceive('get')
+            ->once()
+            ->with("/v1/accounts/{$accountId}/bank_link_session", ['bank_link' => 'bl_123'])
+            ->andReturn($responseData);
+
+        $result = $this->accountsEndpoint->createBankLinkSession($accountId, 'bl_123');
+
+        $this->assertEquals('conn_existing', $result->connectionId);
+    }
+
     public function testGetPaymentMethods()
     {
         $accountId = 'acct_test123';
